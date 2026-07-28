@@ -1,0 +1,76 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "itr-schedule-fa"
+version = "0.1.0"
+description = "Generate Indian Income Tax Schedule FA from US broker (like etrade) statements by reconstructing historical holdings, calculating investment values, converting USD to INR using historical exchange rates (using sbi-tt-rates), and producing a portal-ready CSV."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+authors = [
+    { name = "jdecodes", email = "jaideep_sharma@live.com" }
+]
+
+keywords = [
+    "india",
+    "income-tax",
+    "itr",
+    "schedule-fa",
+    "foreign-assets",
+    "etrade",
+    "rsu",
+    "espp",
+    "tax",
+    "sbi-tt-rates",
+]
+
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+dependencies = [
+    "pandas>=2.2",
+    "openpyxl>=3.1",
+    "sbi-tt-rates>=0.1.0",
+    "fa-inrdata-api>=0.1.0",
+    "yfinance>=1.5.2",
+]
+
+[project.urls]
+Homepage = "https://github.com/jdecodes/itr-schedule-fa"
+Repository = "https://github.com/jdecodes/itr-schedule-fa"
+Issues = "https://github.com/jdecodes/itr-schedule-fa/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/itr_schedule_fa"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "I",
+]
+
+[tool.pytest.ini_options]
+testpaths = [
+    "tests",
+]
+pythonpath = [
+    "src",
+]
