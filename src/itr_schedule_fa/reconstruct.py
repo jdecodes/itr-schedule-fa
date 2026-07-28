@@ -1,5 +1,7 @@
+import logging
 import fa_inrdata_api as fa
 import pandas as pd
+logger = logging.getLogger(__name__)
 
 ITR_SCHEDULE_FA_COLUMNS = [
     "Country/Region name",
@@ -20,6 +22,7 @@ ITR_SCHEDULE_FA_COLUMNS = [
 def reconstruct_fa(
     *,
     ticker: str,
+    reporting_year: int,
     owned: pd.DataFrame,
     sold_in_reporting_year: pd.DataFrame | None,
     sold_after_reporting_year: pd.DataFrame | None,
@@ -61,4 +64,7 @@ def reconstruct_fa(
         "total_sale_value"
     ].astype(int)
 
+    total_dividend_usd = df["dividend_in_usd"].sum()
+
+    logger.warning("Total dividend (USD): %.2f", total_dividend_usd)
     return result

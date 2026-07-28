@@ -1,5 +1,6 @@
 import logging
-from datetime import datetime
+from datetime import date, datetime
+from functools import lru_cache
 
 import fa_inrdata_api as fainrapi
 import pandas as pd
@@ -65,6 +66,7 @@ def generate_schedule_fa(
 
     return reconstruct_fa(
         ticker=ticker,
+        reporting_year=reporting_year,
         owned=df1,
         sold_in_reporting_year=df2,
         sold_after_reporting_year=df3,
@@ -271,7 +273,7 @@ def enrich_df(
         - total_value_paid
         - total_sale_value
     """
-
+    dividends = _get_dividends(ticker, reporting_year)
     result = df.copy()
 
     result["initial_inr_value"] = 0.0
@@ -345,11 +347,21 @@ def enrich_df(
             result.at[idx, "closing_balance"] = year_end_value.close_inr * row["quantity"]
 
         # --------------------------------------------------
-        # Total value paid
+        # Total value paid ie Dividends
         # --------------------------------------------------
 
         result.at[idx, "total_value_paid"] = 0.0
+        dividend_usd = 0.0
+        dividend_inr = 0.0
 
+        for dividend in dividends:
+            if _held_on_record_date(row, dividend.record_date):
+                dividend_usd += dividend.dividend_per_share * row["quantity"]
+                dividend_inr += dividend.dividend_per_share_inr * row["quantity"]
+
+        result.at[idx, "dividend_in_usd"] = dividend_usd
+        result.at[idx, "dividend_in_inr"] = dividend_inr
+        result.at[idx, "total_value_paid"] = dividend_inr
         # --------------------------------------------------
         # Total sale proceeds
         # --------------------------------------------------
@@ -364,3 +376,25 @@ def enrich_df(
             result.at[idx, "total_sale_value"] = row["sale_value"] * sale_rate
 
     return result
+
+
+@lru_cache(maxsize=None)
+def _get_dividends(ticker: str, reporting_year: int):
+    """
+    Return all dividends for a ticker/year.
+
+    Cached so repeated calls don't hit the underlying API.
+    """
+    return tuple(fainrapi.dividends(ticker, reporting_year))
+
+
+def _held_on_record_date(row: pd.Series, record_date: date) -> bool:
+    acquired = row["acquired_date"].date()
+
+    if acquired > record_date:
+        return False
+
+    if not row["sold_in_reporting_year"]:
+        return True
+
+    return row["sell_date"].date() > record_date

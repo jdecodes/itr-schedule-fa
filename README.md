@@ -1,3 +1,15 @@
+## Disclaimer
+
+This is an unofficial open source project.
+
+* This project is **not affiliated with or endorsed by E*TRADE, Morgan Stanley, the State Bank of India (SBI), the Reserve Bank of India (RBI), the Income Tax Department of India, or any other financial institution or government authority.**
+* Historical exchange rates are obtained through the **sbi-tt-rates** package. For dates prior to 2020, where SBI TT data is unavailable, the library automatically falls back to historical USD/INR exchange rates from Yahoo Finance.
+* The library has **only been tested with E*TRADE statement formats**. Statements from other brokers are not currently supported.
+* The library has **only been validated for FY 2025-26 (AY 2026-27)**. Future Income Tax portal formats, reporting requirements, or broker statement formats may require updates.
+* The generated Schedule FA should always be reviewed before filing your Income Tax Return. Users are responsible for verifying the accuracy of the generated data before submission.
+
+The authors and contributors are **not responsible for any incorrect tax filings, penalties, interest, or financial losses resulting from the use of this software.**
+
 # itr-schedule-fa
 
 Convert US broker statements into Schedule FA for the Indian Income Tax Return.
@@ -206,9 +218,9 @@ WARNING: Falling back to Yahoo Finance for acquisition date 2019-08-19 (USD/INR=
 
 ## Dividends
 
-Dividend calculations are **not** included.
-
-If you have received dividends, calculate and report them separately while filing your Income Tax Return.
+Dividend calculations are done using https://github.com/jdecodes/fa-inrdata-api's
+dividend apis.
+Check project : https://github.com/jdecodes/fa-inrdata
 
 ---
 
@@ -235,7 +247,6 @@ Validation errors are reported with descriptive exceptions.
 Planned improvements include:
 
 * additional US brokers
-* dividend calculations
 * automatic broker detection
 
 ---
@@ -259,21 +270,6 @@ This project uses the following libraries:
 Bug reports, feature requests and pull requests are welcome.
 
 If you'd like to add support for another US broker, feel free to open an issue before starting work so we can discuss the file formats and implementation.
-
----
-
-## Disclaimer
-
-This is an unofficial open source project.
-
-* This project is **not affiliated with or endorsed by E*TRADE, Morgan Stanley, the State Bank of India (SBI), the Reserve Bank of India (RBI), the Income Tax Department of India, or any other financial institution or government authority.**
-* Historical exchange rates are obtained through the **sbi-tt-rates** package. For dates prior to 2020, where SBI TT data is unavailable, the library automatically falls back to historical USD/INR exchange rates from Yahoo Finance.
-* **Dividend calculations are not supported.** Any dividend income must be calculated and reported separately while filing your Income Tax Return.
-* The library has **only been tested with E*TRADE statement formats**. Statements from other brokers are not currently supported.
-* The library has **only been validated for FY 2025-26 (AY 2026-27)**. Future Income Tax portal formats, reporting requirements, or broker statement formats may require updates.
-* The generated Schedule FA should always be reviewed before filing your Income Tax Return. Users are responsible for verifying the accuracy of the generated data before submission.
-
-The authors and contributors are **not responsible for any incorrect tax filings, penalties, interest, or financial losses resulting from the use of this software.**
 
 ---
 
