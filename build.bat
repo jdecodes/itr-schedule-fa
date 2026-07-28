@@ -54,11 +54,12 @@ echo Using virtual environment: %VENV%
 if exist build rmdir /S /Q build
 if exist dist rmdir /S /Q dist
 
-echo Running Ruff...
-%PYTHON% -m ruff check . --fix
 
 echo Running Ruff to format the code...
 %PYTHON% -m ruff format .
+
+echo Running Ruff...
+%PYTHON% -m ruff check . --fix
 
 if errorlevel 1 exit /b 1
 

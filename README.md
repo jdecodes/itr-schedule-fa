@@ -111,7 +111,7 @@ from itr_schedule_fa.factory import (
 
 BROKER = "etrade"
 TICKER = "QCOM"
-REPORTING_YEAR = 2025 # a convention that fy 2025-26
+REPORTING_YEAR = 2025  # a convention that fy 2025-26
 
 
 def main():

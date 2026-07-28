@@ -21,8 +21,8 @@ def reconstruct_fa(
     *,
     ticker: str,
     owned: pd.DataFrame,
-    sold_in_reporting_year: pd.DataFrame,
-    sold_after_reporting_year: pd.DataFrame,
+    sold_in_reporting_year: pd.DataFrame | None,
+    sold_after_reporting_year: pd.DataFrame | None,
 ) -> pd.DataFrame:
     """
     Reconstruct the final Schedule FA DataFrame in the exact
@@ -31,14 +31,11 @@ def reconstruct_fa(
 
     info = fa.ticker_metadata(ticker)
 
-    df = pd.concat(
-        [
-            owned,
-            sold_in_reporting_year,
-            sold_after_reporting_year,
-        ],
-        ignore_index=True,
-    )
+    parts = [
+        df for df in (owned, sold_in_reporting_year, sold_after_reporting_year) if df is not None
+    ]
+
+    df = pd.concat(parts, ignore_index=True)
     # .sort_values("acquired_date")
 
     result = pd.DataFrame(index=df.index, columns=ITR_SCHEDULE_FA_COLUMNS)

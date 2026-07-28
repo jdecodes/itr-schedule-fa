@@ -12,6 +12,10 @@ from .yahoo import get_yahoo_usdinr_rate
 logger = logging.getLogger(__name__)
 
 
+def _has_data(df: pd.DataFrame | None) -> bool:
+    return df is not None and not df.empty
+
+
 def generate_schedule_fa(
     holdings: ParsedHoldings,
     *,
@@ -39,16 +43,25 @@ def generate_schedule_fa(
     """
 
     xform_owned = transform_owned(holdings.owned, reporting_year=reporting_year)
-    xform_sold_within_reporting_year = transform_gains(
-        holdings.sold_within_reporting_year, reporting_year=reporting_year
-    )
-    xform_sold_after_reporting_year = transform_gains(
-        holdings.sold_after_reporting_year, reporting_year=reporting_year
-    )
-
     df1 = enrich_df(xform_owned, ticker=ticker, reporting_year=reporting_year)
-    df2 = enrich_df(xform_sold_within_reporting_year, ticker=ticker, reporting_year=reporting_year)
-    df3 = enrich_df(xform_sold_after_reporting_year, ticker=ticker, reporting_year=reporting_year)
+
+    df2 = None
+    if _has_data(holdings.sold_within_reporting_year):
+        xform_sold_within_reporting_year = transform_gains(
+            holdings.sold_within_reporting_year, reporting_year=reporting_year
+        )
+        df2 = enrich_df(
+            xform_sold_within_reporting_year, ticker=ticker, reporting_year=reporting_year
+        )
+
+    df3 = None
+    if _has_data(holdings.sold_after_reporting_year):
+        xform_sold_after_reporting_year = transform_gains(
+            holdings.sold_after_reporting_year, reporting_year=reporting_year
+        )
+        df3 = enrich_df(
+            xform_sold_after_reporting_year, ticker=ticker, reporting_year=reporting_year
+        )
 
     return reconstruct_fa(
         ticker=ticker,
