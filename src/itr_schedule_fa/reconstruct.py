@@ -1,6 +1,8 @@
 import logging
+
 import fa_inrdata_api as fa
 import pandas as pd
+
 logger = logging.getLogger(__name__)
 
 ITR_SCHEDULE_FA_COLUMNS = [

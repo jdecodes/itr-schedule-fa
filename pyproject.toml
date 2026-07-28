@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "itr-schedule-fa"
-version = "0.1.1"
+version = "0.1.2"
 description = "Generate Indian Income Tax Schedule FA from US broker (like etrade) statements by reconstructing historical holdings, calculating investment values, converting USD to INR using historical exchange rates (using sbi-tt-rates), and producing a portal-ready CSV."
 readme = "README.md"
 requires-python = ">=3.10"
