@@ -17,3 +17,4 @@ if errorlevel 1 exit /b 1
 
 echo.
 echo PyPI upload completed successfully.
+pause

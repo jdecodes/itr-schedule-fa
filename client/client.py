@@ -31,7 +31,9 @@ def main():
     owned = data_dir / "holdings.xlsx"
     sold_within = data_dir / "gnl_within.xlsx"
     sold_after = data_dir / "gnl_after.xlsx"
-
+    output_schedule_fa_path = data_dir / "schedule_fa.csv"
+    output_gains_path = data_dir / "gains.csv"
+    output_dividend_path = data_dir / "dividend.csv"
     if not owned.exists():
         raise FileNotFoundError(f"Missing holdings file: {owned}")
 
@@ -47,13 +49,11 @@ def main():
         sold_after_reporting_year=(sold_after if sold_after.exists() else None),
     )
 
-    result = fa.generate()
+    fa.generate()
 
-    output = data_dir / "schedule_fa.csv"
-    result.to_csv(output, index=False)
-
-    print("Schedule FA written to:")
-    print(output.resolve())
+    fa.schedule_fa().to_csv(output_schedule_fa_path)
+    fa.gains_table().to_csv(output_gains_path)
+    fa.dividend_table().to_csv(output_dividend_path)
 
 
 if __name__ == "__main__":

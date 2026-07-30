@@ -28,6 +28,9 @@ Preparing Schedule FA usually involves:
 * calculating acquisition values
 * finding the peak value during the financial year
 * converting USD values into INR using historical exchange rates
+* creating dividen history in INR
+* listing short term, long term gains
+* Dividing the values as per quarter.
 * preparing the data in the format expected by the Income Tax portal
 
 This library performs those calculations and generates a Schedule FA CSV from your broker statements.
@@ -146,6 +149,11 @@ def main():
     owned = data_dir / "holdings.xlsx"
     sold_within = data_dir / "gnl_within.xlsx"
     sold_after = data_dir / "gnl_after.xlsx"
+    output_schedule_fa_path = data_dir / "schedule_fa.csv"
+    output_gains_path = data_dir / "gains.csv"
+    output_dividend_path = data_dir / "dividend.csv"
+    if not owned.exists():
+        raise FileNotFoundError(f"Missing holdings file: {owned}")
 
     fa = ScheduleFA(
         ticker=TICKER,
@@ -159,12 +167,11 @@ def main():
         sold_after_reporting_year=(sold_after if sold_after.exists() else None),
     )
 
-    result = fa.generate()
+    fa.generate()
 
-    output = data_dir / "schedule_fa.csv"
-    result.to_csv(output, index=False)
-
-    print(f"Schedule FA written to: {output.resolve()}")
+    fa.schedule_fa().to_csv(output_schedule_fa_path)  # writes FA
+    fa.gains_table().to_csv(output_gains_path)  # writes gains
+    fa.dividend_table().to_csv(output_dividend_path)  # writes dividends
 
 
 if __name__ == "__main__":
@@ -201,7 +208,7 @@ Broker Statements
 
 ## Exchange rates
 
-The library uses historical SBI TT Buy exchange rates through the `sbi-tt-rates` package.
+The library uses historical SBI TT Buy exchange rates (SBITTR) through the `sbi-tt-rates` package.
 Link: https://github.com/jdecodes/sbi-tt-rates
 
 Historical SBI TT data is available from **2020 onwards**.

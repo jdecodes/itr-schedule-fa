@@ -2,11 +2,12 @@
 setlocal
 
 echo ==============
+set PROJECT_NAME="itr_schedule_fa"
 set VENV=.testvenv
 set PYTHON=%VENV%\Scripts\python.exe
 
 echo ======================================
-echo fa-inrdata-api Build
+echo %PROJECT_NAME% Build
 echo ======================================
 
 ::del /s /q *.pyc
@@ -42,18 +43,24 @@ echo Using virtual environment: %VENV%
 :: ------------------------------------------------------------
 :: %PYTHON% -m pip install --upgrade pip
 
-
+%PYTHON% -c "import sys; print(sys.executable)"
+%PYTHON% --version
+%PYTHON% -m pip --version
+%PYTHON% -m build --version
+%PYTHON% -m pytest --version
+%PYTHON% -m ruff --version
+%PYTHON% -m twine --version
 :: ------------------------------------------------------------
 :: Install developer dependencies
 :: ------------------------------------------------------------
 %PYTHON% -m pip install -r requirements-dev.txt
-
+%PYTHON% -m pip install -e .
 :: ------------------------------------------------------------
 :: Clean
 :: ------------------------------------------------------------
 if exist build rmdir /S /Q build
 if exist dist rmdir /S /Q dist
-
+if exist logs rmdir /S /Q logs
 
 echo Running Ruff to format the code...
 %PYTHON% -m ruff format .
@@ -68,7 +75,13 @@ if errorlevel 1 exit /b 1
 :: ------------------------------------------------------------
 echo.
 echo Running tests...
+
+mkdir logs 2>nul
+
 %PYTHON% -m pytest -v
+
+set LOGFILE=logs\pytest.log
+%PYTHON% -m pytest -v > "%LOGFILE%" 2>&1
 
 if errorlevel 1 (
     echo.

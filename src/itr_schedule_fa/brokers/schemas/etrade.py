@@ -101,3 +101,15 @@ EXPECTED_FA_COLUMNS = [
     "Total gross amount paid/credited with respect to the holding during the period",
     "Total gross proceeds from sale or redemption of investment during the period",
 ]
+
+
+EXPECTED_OTHER_HOLDINGS_COLUMNS = [
+    "Type",
+    "Symbol",
+    "Date Acquired",
+    "Quantity",
+    "Cost Basis",
+    "Expected Gain/Loss",
+    "Est. Market Value",
+    "Grant Description",
+]

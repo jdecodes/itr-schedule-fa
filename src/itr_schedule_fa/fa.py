@@ -2,7 +2,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .calculator import generate_schedule_fa
+import pandas as pd
+
+from .calculator import (
+    EnrichedHoldings,
+    compute_enriched_holdings,
+    dividend_period_table,
+    gains_period_table,
+    schedule_fa_report,
+)
 from .factory import get_parser, supported_brokers, supported_tickers
 
 
@@ -17,6 +25,7 @@ class ScheduleFA:
         self._owned = None
         self._sold_within_reporting_year = None
         self._sold_after_reporting_year = None
+        self._enriched: EnrichedHoldings | None = None
 
     def set_data(
         self,
@@ -33,7 +42,12 @@ class ScheduleFA:
             Path(sold_after_reporting_year) if sold_after_reporting_year is not None else None
         )
 
-    def generate(self):
+    def generate(self) -> None:
+        """
+        Parses input files and computes enriched holdings ONCE.
+        Call this before schedule_fa() / gains_table() / dividend_table().
+        This is the expensive step (rate lookups, peak-value API calls).
+        """
         parser = get_parser(self.broker)()
 
         holdings = parser.parse(
@@ -42,7 +56,6 @@ class ScheduleFA:
             sold_after_reporting_year=self._sold_after_reporting_year,
         )
 
-        # move to calculate ??
         symbols = holdings.owned["Symbol"].dropna().str.upper().unique()
 
         if len(symbols) != 1:
@@ -54,11 +67,36 @@ class ScheduleFA:
                 f"but the holdings file contains '{symbols[0]}'."
             )
 
-        return generate_schedule_fa(
+        self._enriched = compute_enriched_holdings(
             ticker=self.ticker,
             reporting_year=self.year,
             holdings=holdings,
         )
+
+    def schedule_fa(self) -> pd.DataFrame:
+        """The ITR Schedule FA sheet."""
+        self._require_generated()
+        return schedule_fa_report(self._enriched)
+
+    def gains_table(self) -> pd.DataFrame:
+        """LTCG/STCG x USD/INR, bucketed into the 5 reporting periods."""
+        self._require_generated()
+        return gains_period_table(
+            self._enriched.sold_within_reporting_year,
+            reporting_year=self.year,
+        )
+
+    def dividend_table(self) -> pd.DataFrame:
+        """Dividends x USD/INR, bucketed into the 5 reporting periods."""
+        self._require_generated()
+        return dividend_period_table(
+            self._enriched.dividend_ledger,
+            reporting_year=self.year,
+        )
+
+    def _require_generated(self) -> None:
+        if self._enriched is None:
+            raise RuntimeError("Call generate() before requesting a report.")
 
 
 def _validate(self):

@@ -15,37 +15,46 @@ authors = [
 ]
 
 keywords = [
+    "sbi",
+    "forex",
+    "exchange-rate",
+    "currency",
+    "telegraphic-transfer",
+    "historical-rates",
     "india",
-    "income-tax",
-    "itr",
-    "schedule-fa",
-    "foreign-assets",
-    "etrade",
-    "rsu",
-    "espp",
+    "finance",
     "tax",
-    "sbi-tt-rates",
+    "inr",
+    "sbi-tt-rate",
+    "sbittr",
+    "income-tax-india",
+    "india-itr",
+    "schedule-fa",
 ]
 
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Topic :: Office/Business :: Financial",
+    "Topic :: Software Development :: Libraries :: Python Modules",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
-    "Topic :: Office/Business :: Financial",
-    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Programming Language :: Python :: 3.13",
 ]
 
 dependencies = [
     "pandas>=2.2",
     "openpyxl>=3.1",
-    "sbi-tt-rates>=0.1.0",
-    "fa-inrdata-api>=0.1.0",
+    "sbi-tt-rates>=0.1.2",
+    "fa-inrdata-api>=0.2.1",
     "yfinance>=1.5.2",
+    "numpy"
 ]
 
 [project.urls]
@@ -53,6 +62,11 @@ Homepage = "https://github.com/jdecodes/itr-schedule-fa"
 Repository = "https://github.com/jdecodes/itr-schedule-fa"
 Issues = "https://github.com/jdecodes/itr-schedule-fa/issues"
 
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "ruff",
+]
 [tool.hatch.build.targets.wheel]
 packages = ["src/itr_schedule_fa"]
 
@@ -61,16 +75,4 @@ line-length = 100
 target-version = "py310"
 
 [tool.ruff.lint]
-select = [
-    "E",
-    "F",
-    "I",
-]
-
-[tool.pytest.ini_options]
-testpaths = [
-    "tests",
-]
-pythonpath = [
-    "src",
-]
+select = ["E", "F", "I", "W"]
